@@ -146,13 +146,14 @@ class TestCase:
             set -e
             source aqmt-vars.sh
             mkdir -p '%s/ta'
-            sudo %s $IFACE_CLIENTS '%s' '%s/ta' %d %d
+            sudo %s $IFACE_CLIENTS '%s' '%s/ta' %d %s %d
             """ % (
                 self.test_folder,
                 os.path.join(os.path.dirname(__file__), 'ta/analyzer'),
                 pcapfilter,
                 self.test_folder,
                 self.testenv.testbed.ta_delay,
+                self.testenv.testbed.ip_classification,
                 self.testenv.testbed.ta_samples + self.testenv.testbed.get_ta_samples_to_skip(),
             )
         ]
