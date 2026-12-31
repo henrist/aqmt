@@ -125,8 +125,8 @@ def plot_comparison_cpu(keys=True):
             plot_gpi += ("""\\
                 %s   using """ + xpos + """:($5+$3+$4+$7+$8+$6) :(.8)%s  with boxes fc lt 1 lw 1.5 """ + ("title 'idle'    " if add_title else 'notitle') + """, \\
                 ''   using """ + xpos + """:($3+$4+$7+$8+$6)    :(.8)    with boxes fc lt 2 lw 1.5 """ + ("title 'user'    " if add_title else 'notitle') + """, \\
-                ''   using """ + xpos + """:($4+$7+$8+$7)       :(.8)    with boxes fc lt 3 lw 1.5 """ + ("title 'system'  " if add_title else 'notitle') + """, \\
-                ''   using """ + xpos + """:($7+$8+$7)          :(.8)    with boxes fc lt 4 lw 1.5 """ + ("title 'hiq'     " if add_title else 'notitle') + """, \\
+                ''   using """ + xpos + """:($4+$7+$8+$6)       :(.8)    with boxes fc lt 3 lw 1.5 """ + ("title 'system'  " if add_title else 'notitle') + """, \\
+                ''   using """ + xpos + """:($7+$8+$6)          :(.8)    with boxes fc lt 4 lw 1.5 """ + ("title 'hiq'     " if add_title else 'notitle') + """, \\
                 ''   using """ + xpos + """:($8+$6)             :(.8)    with boxes fc lt 5 lw 1.5 """ + ("title 'softirqs'" if add_title else 'notitle') + """, \\
                 ''   using """ + xpos + """:($6)                :(.8)    with boxes fc lt 6 lw 1.5 """ + ("title 'iowait'  " if add_title else 'notitle') + """, \\
                 """) % ("$data_cpu_idl" + str(x), xtic)
