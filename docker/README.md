@@ -2,7 +2,7 @@
 
 Prerequirements:
 * [docker](https://docs.docker.com/engine/installation/)
-* [docker-compose](https://docs.docker.com/compose/install/)
+* [Docker Compose v2](https://docs.docker.com/compose/install/)
 
 Docker uses the host kernel. As such all Docker containers will share
 the same kernel.
@@ -34,7 +34,7 @@ See https://github.com/henrist/aqmt-example as it does all this for you,
 and look in this README to understand what is going on.
 
 If you have not set up to use Docker without root (and you are not root
-on the server), prepend any `docker-compose` commands with `sudo`.
+on the server), prepend any `docker compose` commands with `sudo`.
 
 ```bash
 # Go to the root of aqmt repo
@@ -52,7 +52,8 @@ cd docker
 # Make sure to replace TEST_PATH, it should point to a directory
 # that will be mounted to /opt/testbed inside Docker.
 # The framework itself will be mounted at /opt/aqmt.
-TEST_PATH=/your/path/containing/test/scripts docker-compose up -d
+export TEST_PATH=/your/path/containing/test/scripts
+docker compose up -d
 
 # when your are back in the terminal, connect to the aqm machine
 ./ssh.sh aqm
@@ -94,7 +95,7 @@ The patch files must end with `.patch`.
 To rebuild the Docker-image so your patch is included, run:
 
 ```bash
-docker-compose build
+make docker_build
 ```
 
 Remember to start the containers again so they will use the new build.

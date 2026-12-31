@@ -10,10 +10,10 @@ show_iface() {
     cidr=$2
     comment=$3
 
-    ifnum=$(TEST_PATH= docker-compose exec $name ip a show to $cidr \
-          | head -1 | awk -F: '{print $1}')
+    ifnum=$(TEST_PATH=. docker compose exec $name ip a show to $cidr \
+          | head -1 | sed 's/.*@if\([0-9]*\):.*/\1/')
 
-    iface=$(ip l | grep "@if$ifnum" | sed 's/.*: \(veth.*\)@.*/\1/')
+    iface=$(ip l | grep "^$ifnum:" | sed 's/.*: \(veth.*\)@.*/\1/')
 
     echo "$name: $iface ($comment)"
 }

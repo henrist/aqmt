@@ -11,7 +11,7 @@ keys:
 	test -f container/id_rsa || ssh-keygen -t rsa -b 4096 -C docker-testbed -f container/id_rsa -N ''
 
 docker_build:
-	docker-compose build
+	TEST_PATH=. docker compose build
 
 
 remove_keys:
