@@ -48,7 +48,7 @@ make all aqmt_docker
 # Go in docker folder
 cd docker
 
-# Start the containers (it will be built the first time)
+# Start the containers
 # Make sure to replace TEST_PATH, it should point to a directory
 # that will be mounted to /opt/testbed inside Docker.
 # The framework itself will be mounted at /opt/aqmt.
