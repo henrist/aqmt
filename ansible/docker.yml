@@ -31,8 +31,5 @@
 - hosts: dockerhost
   become: yes
 
-  vars:
-    docker_compose_version: '1.12.0'
-
   roles:
     - dockerhost

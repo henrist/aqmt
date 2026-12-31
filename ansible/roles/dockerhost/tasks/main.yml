@@ -5,15 +5,10 @@
     name: docker.io
     state: present
 
-- name: Install docker-compose
-  get_url:
-    url: https://github.com/docker/compose/releases/download/{{ docker_compose_version }}/docker-compose-Linux-x86_64
-    dest: /usr/bin/docker-compose
-
-- name: Set permissions on docker-compose binary
-  file:
-    path: /usr/bin/docker-compose
-    mode: 0755
+- name: Install Docker Compose v2
+  apt:
+    name: docker-compose-v2
+    state: present
 
 - name: Add {{ testbed_user }} to Docker group
   user:
