@@ -1,5 +1,6 @@
 version: '2'
 
+# The MAC addresses match the static ARP entries in container/entrypoint.sh
 services:
 
   aqm:
@@ -14,10 +15,13 @@ services:
         ipv4_address: 10.25.0.2
       clients:
         ipv4_address: 10.25.1.2
+        mac_address: 02:42:0a:19:01:02
       servera:
         ipv4_address: 10.25.2.2
+        mac_address: 02:42:0a:19:02:02
       serverb:
         ipv4_address: 10.25.3.2
+        mac_address: 02:42:0a:19:03:02
     volumes:
       - /etc/hostname:/.dockerhost-hostname # to get real hostname inside docker
       - ../:/opt/aqmt/
@@ -39,6 +43,7 @@ services:
         ipv4_address: 10.25.0.11
       clients:
         ipv4_address: 10.25.1.11
+        mac_address: 02:42:0a:19:01:0b
     volumes:
       - ../:/opt/aqmt/
       - ./.vars.sh:/aqmt-vars.sh
@@ -59,6 +64,7 @@ services:
         ipv4_address: 10.25.0.12
       clients:
         ipv4_address: 10.25.1.12
+        mac_address: 02:42:0a:19:01:0c
     volumes:
       - ../:/opt/aqmt/
       - ./.vars.sh:/aqmt-vars.sh
@@ -79,6 +85,7 @@ services:
         ipv4_address: 10.25.0.21
       servera:
         ipv4_address: 10.25.2.21
+        mac_address: 02:42:0a:19:02:15
     volumes:
       - ../:/opt/aqmt/
       - ./.vars.sh:/aqmt-vars.sh
@@ -99,6 +106,7 @@ services:
         ipv4_address: 10.25.0.31
       serverb:
         ipv4_address: 10.25.3.31
+        mac_address: 02:42:0a:19:03:1f
     volumes:
       - ../:/opt/aqmt/
       - ./.vars.sh:/aqmt-vars.sh
