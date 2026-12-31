@@ -1,5 +1,28 @@
-FROM ubuntu:xenial
-MAINTAINER Henrik Steen <henrist@henrist.net>
+FROM ubuntu:26.04 AS iproute2
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+         bison \
+         build-essential \
+         ca-certificates \
+         flex \
+         git \
+         libcap-dev \
+         libelf-dev \
+         libmnl-dev \
+         pkg-config
+
+COPY container/iproute2-patches /opt/iproute2-patches
+RUN git clone --depth=1 --branch=v7.4.0 https://git.kernel.org/pub/scm/network/iproute2/iproute2.git /opt/iproute2 \
+    && cd /opt/iproute2 \
+    && find /opt/iproute2-patches -name "*.patch" -print0 | sort -z | \
+         xargs --no-run-if-empty -0 -n1 patch -p1 -f --fuzz=3 -i \
+    && make \
+    && make install DESTDIR=/out SBINDIR=/usr/sbin
+
+
+FROM ubuntu:26.04
+LABEL maintainer="Henrik Steen <henrist@henrist.net>"
 
 # set up ssh and custom packages
 ADD container/speedometer.patch /opt/
@@ -7,15 +30,14 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
          bc \
          ca-certificates \
-         dstat \
          ethtool \
-         git \
-         gnuplot \
+         gnuplot-nox \
          inotify-tools \
+         iproute2 \
          iputils-ping \
          iperf \
          iperf3 \
-         iptraf \
+         iptraf-ng \
          ipython3 \
          less \
          net-tools \
@@ -23,28 +45,24 @@ RUN apt-get update \
          nmap \
          openssh-server \
          patch \
+         pcp \
+         procps \
          psmisc \
-         python \
-         python-urwid \
          python3-numpy \
          python3-plumbum \
+         speedometer \
          sudo \
          tcpdump \
          tmux \
          vim \
          wget \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir /var/run/sshd \
+    && mkdir -p /run/sshd \
     \
-    && wget -O /usr/bin/speedometer https://raw.githubusercontent.com/wardi/speedometer/9211116e8df11fc6458489b209de2900ab2e3e84/speedometer.py \
-    && (cd /usr/bin; patch </opt/speedometer.patch) \
-    && chmod +x /usr/bin/speedometer \
+    && patch /usr/bin/speedometer /opt/speedometer.patch \
     \
     # dont check host keys when connecting
     && sed -i 's/#   StrictHostKeyChecking .*/    StrictHostKeyChecking no/' /etc/ssh/ssh_config \
-    \
-    # SSH login fix. Otherwise user is kicked off after login
-    && sed 's@session\s*required\s*pam_loginuid.so@session optional pam_loginuid.so@g' -i /etc/pam.d/sshd \
     \
     # optimize ssh connection by persisting connection
     && echo "Host 10.25.0.*" >>/etc/ssh/ssh_config \
@@ -57,38 +75,14 @@ RUN apt-get update \
     && echo "cd /opt/testbed" >>/etc/bash.bashrc \
     && echo ". /aqmt-vars.sh" >>/etc/profile.d/aqmt.sh \
     && echo 'PATH="/opt/aqmt/bin:$PATH"' >>/etc/bash.bashrc \
-    && echo 'export PYTHONPATH="/opt/aqmt:$PYTHONPATH"' >>/etc/bash.bashrc
-
-COPY container/iproute2-patches /opt/iproute2-patches
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-         bison \
-         build-essential \
-         flex \
-         git \
-         iptables-dev \
-         libdb5.3-dev \
-         patch \
-         pkg-config \
-    && rm -rf /var/lib/apt/lists/* \
-    \
-    # set up custom iproute2 (we need at least v4.6.0 for 'ip route congctl' support
-    && cd /opt \
-    && git clone --depth=1 --branch=v4.10.0 git://git.kernel.org/pub/scm/linux/kernel/git/shemminger/iproute2.git iproute2 \
-    && cd iproute2 \
-    && find /opt/iproute2-patches -name "*.patch" -print0 | sort -z | \
-         xargs --no-run-if-empty -0 -l patch -p1 -f --fuzz=3 -i \
-    && make \
-    && make install \
-    && cd /opt \
-    && rm -rf /opt/iproute2 \
+    && echo 'export PYTHONPATH="/opt/aqmt:$PYTHONPATH"' >>/etc/bash.bashrc \
     \
     # set up greedy
-    && wget -O /usr/bin/greedy https://github.com/henrist/greedy/releases/download/v0.1/greedy \
-    && chmod +x /usr/bin/greedy \
-    \
-    && apt-get remove -y bison build-essential flex git iptables-dev libdb5.3-dev patch pkg-config \
-    && apt-get autoremove -y
+    && wget -nv -O /usr/bin/greedy https://github.com/henrist/greedy/releases/download/v0.1/greedy \
+    && chmod +x /usr/bin/greedy
+
+# replaces the packaged tc and ip with our patched build
+COPY --from=iproute2 /out/ /
 
 # create a file that can be used to identify we are in Docker
 RUN touch /.dockerenv

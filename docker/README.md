@@ -82,12 +82,12 @@ See Dockerfile for which branch is used to patch on top of iproute2.
 ```bash
 # add iproute2 if you don't have it already
 cd my-custom-iproute2
-git remote add iproute2 git://git.kernel.org/pub/scm/linux/kernel/git/shemminger/iproute2.git
+git remote add iproute2 https://git.kernel.org/pub/scm/network/iproute2/iproute2.git
 git fetch iproute2
 
 # make a diff
 cd iproute2-l4s
-git diff v4.10.0 >/path/to/docker/container/iproute2-patches/my-file.patch
+git diff v7.4.0 >/path/to/docker/container/iproute2-patches/my-file.patch
 ```
 
 The patch files must end with `.patch`.

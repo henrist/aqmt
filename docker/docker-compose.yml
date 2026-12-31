@@ -1,5 +1,3 @@
-version: '2'
-
 # The MAC addresses match the static ARP entries in container/entrypoint.sh
 services:
 
