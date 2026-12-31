@@ -35,10 +35,10 @@ def pre_hook(testcase):
             # to end.
             ssh -tt """ + os.environ['IP_SERVER%s_MGMT' % node] + """ '
                 getdata() {
-                    ss -ni "( src %s or dst %s or src %s or dst %s )" | \\
-                        grep -B1 " rtt:" | \\
-                        awk "!(NR%%2){print $1\\" \\"p\\" XX \\"\\$0}{p=\\$5\\" \\"\\$6}" | \\
-                        sed "s/XX.* rtt:\\([^\\/]\\+\\).*/\\1/"
+                    ss -niOH "( src %s or dst %s or src %s or dst %s )" | \\
+                        awk -v time=$1 "match(\\$0, / rtt:[0-9.]+/) {
+                            print time, \\$5, \\$6, substr(\\$0, RSTART + 5, RLENGTH - 5)
+                        }"
                 }
                 start=$(($(date +%%s%%N)/1000000))
                 while true; do
