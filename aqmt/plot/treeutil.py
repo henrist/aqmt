@@ -1,4 +1,4 @@
-"""
+r"""
 Module for manipulating the tree structure of collections
 
 Definitions:
