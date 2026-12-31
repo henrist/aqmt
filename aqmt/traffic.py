@@ -216,7 +216,7 @@ def udp(dry_run, testbed, hint_fn, run_fn, bitrate, node='a', ect="nonect", tag=
 
     hint_fn('traffic=udp node=%s%s client=%s rate=%d ect=%s tag=%s' % (node, node, server_port, bitrate, ect, 'No-tag' if tag is None else tag))
 
-    cmd_server = ssh['-tt', os.environ['IP_CLIENT%s_MGMT' % node], 'iperf -s -p %d' % server_port]
+    cmd_server = ssh['-tt', os.environ['IP_CLIENT%s_MGMT' % node], 'iperf -s -u -p %d' % server_port]
 
     # bitrate to iperf is the udp data bitrate, not the ethernet frame size as we want
     framesize = 1514
