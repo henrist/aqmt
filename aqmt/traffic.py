@@ -224,7 +224,7 @@ def udp(dry_run, testbed, hint_fn, run_fn, bitrate, node='a', ect="nonect", tag=
     length = framesize - headers
     bitrate = bitrate * length / framesize
 
-    cmd_client = ssh['-tt', os.environ['IP_SERVER%s_MGMT' % node], 'sleep 0.5; iperf -c %s -p %d %s -u -l %d -R -b %d -i 1 -t 99999' % (
+    cmd_client = ssh['-tt', os.environ['IP_SERVER%s_MGMT' % node], 'sleep 0.5; iperf -c %s -p %d %s -u -l %d -b %d -i 1 -t 99999' % (
         os.environ['IP_CLIENT%s' % node],
         server_port,
         tos,
