@@ -6,12 +6,9 @@ that is built in the router and the number of drops it causes.
 It is also Explicit Congestion Control (ECN) compatible,
 comparing non-ECN against ECN flows.
 
-Your only requirement is a computer running Linux 4.10 or newer
-(or actually, you should be able to use this for 3.16 and newer,
-see below), and that you have Docker installed.
-
-We currently recommend using Ubuntu 17.04, as it includes the
-4.10 kernel.
+You need Docker and a kernel that matches the schedulers we provide,
+currently Linux 7.4. The easiest way to get both is the
+[virtual machine](./vm/README.md).
 
 Docker is no hard requirement, but you need a physical testbed
 of 5 machines with networking unless you use it.
