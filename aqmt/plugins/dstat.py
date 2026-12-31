@@ -3,7 +3,7 @@ This plugin provides analysis of cpu statistics and
 number of interrupts and context switches
 
 Requirements:
-- dstat (apt-get install dstat)
+- dstat from Performance Co-Pilot (apt-get install pcp)
 """
 
 from plumbum.cmd import dstat, bash
@@ -19,16 +19,16 @@ def pre_hook(testcase):
     Run dstat in the background of the test
 
     Field output in dstat.log:
-      1     2   3   4   5   6   7    8   9     10    11    12   13
-    epoch |usr sys idl wai hiq siq| int csw | read  writ| recv send>
-                  cpu stats         system        io         net
+      1     2   3   4   5   6   7   8    9  10    11    12    13   14
+    epoch |usr sys idl wai hiq siq stl| int csw | read  writ| recv send>
+                  cpu stats             system        io         net
     """
     dstatfile = testcase.test_folder + '/dstat.log'
     try:
         os.remove(dstatfile)
     except OSError:
         pass
-    cmd = dstat['--output', dstatfile, '-Tcyrndgm']
+    cmd = dstat['--output', dstatfile, '-T', '--cpu-adv', '-yrndgm']
     pid = testcase.testenv.run(cmd, bg=True)
     processes.add_known_pid(pid)
 
@@ -163,8 +163,8 @@ def plot_flow_int_csw():
             dstat = "\\"< awk '(NR>7){print;}' '""" + testfolder + """/dstat.log'\\""
 
             plot \\
-                @dstat using ($0-2):8 with lines lw 1.5 title 'interrupts', \\
-                @dstat using ($0-2):9 with lines lw 1.5 title 'context switches'
+                @dstat using ($0-2):9 with lines lw 1.5 title 'interrupts', \\
+                @dstat using ($0-2):10 with lines lw 1.5 title 'context switches'
 
             set format y "%h"
             unset datafile
@@ -199,8 +199,8 @@ def plot_comparison_int_csw(y_logarithmic=False, keys=True):
             def parse_int_csw(testcase_folder):
                 skip = 7
                 fields = [
-                    7,  # interrupts
-                    8,  # context switches
+                    8,  # interrupts
+                    9,  # context switches
                 ]
                 items = [[] for item in fields]
                 with open(testcase_folder + '/dstat.log') as f:
