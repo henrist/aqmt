@@ -82,7 +82,7 @@ setup_aqm() {
     echo "export IFACE_SERVERB=$iface" >>/aqmt-vars-local.sh
     (set -x && tc qdisc add dev $iface root handle 1: pfifo_fast)
     (set -x && ip link set $iface txqueuelen 1000)
-    (set -x && arp -i $iface -s 10.25.2.31 02:42:0a:19:03:1f)
+    (set -x && arp -i $iface -s 10.25.3.31 02:42:0a:19:03:1f)
 
     disable_so $iface
 
