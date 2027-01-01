@@ -49,36 +49,19 @@
  	codel_set_enqueue_time(skb);
  	flow = &q->flows[idx];
  	flow_queue_add(flow, skb);
-@@ -287,6 +303,7 @@
- 	struct sk_buff *skb;
- 	struct fq_codel_flow *flow;
- 	struct list_head *head;
-+	u32 prev_drop_count;
- 
- begin:
- 	head = &q->new_flows;
-@@ -303,10 +320,20 @@
- 		goto begin;
- 	}
- 
-+	prev_drop_count = q->cstats.drop_count;
-+
- 	skb = codel_dequeue(sch, &sch->qstats.backlog, &q->cparams,
- 			    &flow->cvars, &q->cstats, qdisc_pkt_len,
- 			    codel_get_enqueue_time, drop_func, dequeue_func);
- 
+@@ -276,6 +292,11 @@
+ static void drop_func(struct sk_buff *skb, void *ctx)
+ {
+ 	struct Qdisc *sch = ctx;
 +#ifdef IS_TESTBED
-+	/* Marked packages are detected by traffic analyzer, no need
-+	 * to care about them. No ECN packets gets dropped by codel_dequeue,
-+	 * so we can assume all drops are non-ecn
-+	 */
-+	q->testbed.drops_nonecn += q->cstats.drop_count - prev_drop_count;
-+#endif
++	struct fq_codel_sched_data *q = qdisc_priv(sch);
 +
- 	if (!skb) {
- 		/* force a pass through old_flows to prevent starvation */
- 		if ((head == &q->new_flows) && !list_empty(&q->old_flows))
-@@ -318,6 +345,10 @@
++	testbed_inc_drop_count(skb, &q->testbed);
++#endif
+ 
+ 	qdisc_dequeue_drop(sch, skb, QDISC_DROP_CONGESTED);
+ 	qdisc_qstats_drop(sch);
+@@ -318,6 +339,10 @@
  	qdisc_bstats_update(sch, skb);
  	WRITE_ONCE(flow->deficit, flow->deficit - qdisc_pkt_len(skb));
  
@@ -89,7 +72,7 @@
  	return skb;
  }
  
-@@ -525,6 +556,9 @@
+@@ -525,6 +550,9 @@
  	codel_stats_init(&q->cstats);
  	q->cparams.ecn = true;
  	q->cparams.mtu = mtu;
