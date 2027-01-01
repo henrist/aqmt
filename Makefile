@@ -1,22 +1,34 @@
-# set CPATH if missing
-CPATH?=$(PWD)/common
-export CPATH
+export CPATH := $(CURDIR)/common
 
-all: aqmt
-	@echo "---"
-	@echo "If you want to use Docker as well, also do 'make aqmt_docker'"
-	@echo "See https://github.com/henrist/aqmt-example if you want to"
-	@echo "use Docker, as it makes this Makefile obsolete"
+# Folder with the tests, available in /opt/testbed in the containers
+TEST_PATH ?= $(CURDIR)/examples
 
-aqmt_docker:
-	cd docker && make
+all: aqmt schedulers
 
 aqmt:
-	cd aqmt && make
-	cd aqmt/ta && make
+	$(MAKE) -C aqmt
+	$(MAKE) -C aqmt/ta
+
+# Builds and loads the schedulers, needed after each boot
+schedulers:
+	set -e; for dir in schedulers/*/; do \
+		$(MAKE) -C $$dir; \
+		$(MAKE) -C $$dir unload; \
+		$(MAKE) -C $$dir load; \
+	done
+
+aqmt_docker:
+	$(MAKE) -C docker
+
+start_docker:
+	TEST_PATH="$$(realpath "$(TEST_PATH)")" docker compose -f docker/docker-compose.yml up
+
+ssh_aqm:
+	cd docker && ./ssh.sh aqm
 
 clean:
-	cd aqmt && make clean
-	cd aqmt/ta && make clean
+	$(MAKE) -C aqmt clean
+	$(MAKE) -C aqmt/ta clean
+	for dir in schedulers/*/; do $(MAKE) -C $$dir clean; done
 
-.PHONY: aqmt
+.PHONY: all aqmt schedulers aqmt_docker start_docker ssh_aqm clean
