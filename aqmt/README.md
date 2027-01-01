@@ -72,8 +72,8 @@ tree that us build white plotting.
 
 ## Constructing a test definition
 
-See the example in https://github.com/henrist/aqmt-example for an initial
-view of how to use the framework.
+See [`basic.py`](../examples/basic.py) for an initial view of how to use the
+framework.
 
 In general, a test definition consists of middlewares, which causes branches
 in the tests (e.g. different RTTs) and alters the testbed definition,

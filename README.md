@@ -3,7 +3,7 @@
 This framework allows you to evaluate an Active Queue Management
 implementation, such as PIE (or your own). It focuses on the queue
 that is built in the router and the number of drops it causes.
-It is also Explicit Congestion Control (ECN) compatible,
+It is also Explicit Congestion Notification (ECN) compatible,
 comparing non-ECN against ECN flows.
 
 You need Docker and a kernel that matches the schedulers we provide,
@@ -12,6 +12,28 @@ currently Linux 7.4. The easiest way to get both is the
 
 Docker is no hard requirement, but you need a physical testbed
 of 5 machines with networking unless you use it.
+
+It was made for the master's thesis
+[Destruction Testing: Ultra-Low Delay using Dual Queue Coupled Active Queue Management](https://hdl.handle.net/10852/57424).
+
+## Getting started
+
+Follow [examples](./examples/README.md). It should let you get your first
+results within 10 minutes if you already have Docker and a matching kernel.
+
+| Folder | Content |
+| --- | --- |
+| [`aqmt`](./aqmt/README.md) | The framework: run tests, analyze traffic and plot the results |
+| [`bin`](./bin) | Tools for the testbed, see below |
+| [`common`](./common) | How schedulers report queue delay and drops |
+| [`docker`](./docker/README.md) | The testbed as containers |
+| [`vm`](./vm/README.md) | Virtual machine with a matching kernel |
+| [`schedulers`](./schedulers/README.md) | Linux schedulers changed to report queue delay and drops |
+| [`examples`](./examples/README.md) | Example tests |
+| [`docs`](./docs) | Results |
+
+The framework doesn't depend on `schedulers` and `examples`. Your own tests and
+schedulers can be kept outside this repository.
 
 ## Testbed structure
 
@@ -26,14 +48,6 @@ Client B---| switch  |    | server |---Server B
 
 This is the structure used for test traffic. In addition there
 is a management network that don't affect the tests.
-
-## Example implementation
-
-An example is provided in
-https://github.com/henrist/aqmt-example
-
-It should let you get started with your first results within 10
-minutes if you already have Docker.
 
 ## Dependencies using Docker
 
@@ -57,11 +71,8 @@ We are using the IPv4 ID field in the packets to signal queueing delay
 and drop information. See [RFC6864](https://tools.ietf.org/html/rfc6864)
 for more details about the ID field.
 
-We have provided three implementations you can look at:
-
-- https://github.com/henrist/aqmt-fq-codel-scheduler
-- https://github.com/henrist/aqmt-pfifo-scheduler
-- https://github.com/henrist/aqmt-pie-scheduler
+We provide DualPI2, FQ-CoDel, PIE and pfifo. See
+[schedulers](./schedulers/README.md), also for how to use your own.
 
 ## Provided tools
 
@@ -98,7 +109,7 @@ Other utilities:
 - `aqmt-reset-testbed`: Resets the testbed (removes the qdiscs, delay etc.)
   from the AQM machine.
 - `aqmt-set-sysctl-tcp-mem`: See seperate section explaining.
-- `aqmt-update-nodes-vars`: See seperate section explaining.
+- `aqmt-update-nodes-data`: See seperate section explaining.
 - `aqmt-build-html-index`: Builds an HTML file with links to all individual
   test flow plots for a specified result folder.
 
@@ -174,7 +185,7 @@ The clients and servers also need any needed package for the traffic
 generation you are going to use. E.g. if you want to use iperf, you need
 iperf available on the machines.
 
-For the example repository, we are using
+For the examples, we are using
 https://github.com/henrist/greedy which is installed by default in the
 Docker container.
 
@@ -226,8 +237,10 @@ analyze the captures):
 
 ```bash
 # on the AQM-machine
-make
+make aqmt
 ```
+
+To use the schedulers in this repository, also run `make schedulers`.
 
 ### Adding ARP table entries
 

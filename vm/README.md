@@ -12,10 +12,10 @@ vm/ssh.sh     # log in
 vm/ssh.sh sudo poweroff
 ```
 
-Inside the VM, follow https://github.com/henrist/aqmt-example.
-Load the schedulers again after each boot
-(`make sch_fq_codel sch_pfifo sch_pie sch_dualpi2`). Otherwise the kernel uses
-its own versions, which don't report queue delay and drops.
+Inside the VM, clone this repository and follow
+[examples](../examples/README.md). Run `make schedulers` again after each boot.
+Otherwise the kernel uses its own versions, which don't report queue delay and
+drops.
 
 The host can disturb the results: we have seen several of the CPUs stand still
 for up to 4 seconds. It does not show as `steal` in `top`, but as gaps in the

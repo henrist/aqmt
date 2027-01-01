@@ -13,7 +13,8 @@ We need to compile some things outside Docker, so some more requirements:
 sudo apt install \
   g++ \
   libpcap-dev \
-  make
+  make \
+  patch
 ```
 
 You probably also need your kernel headers if you want to compile
@@ -30,8 +31,9 @@ before we can use them inside.
 
 ## Starting the Docker environment
 
-See https://github.com/henrist/aqmt-example as it does all this for you,
-and look in this README to understand what is going on.
+The Makefile in the root of the repository does all this for you, see
+[examples](../examples/README.md). Look in this README to understand what is
+going on.
 
 If you have not set up to use Docker without root (and you are not root
 on the server), prepend any `docker compose` commands with `sudo`.
@@ -41,9 +43,10 @@ on the server), prepend any `docker compose` commands with `sudo`.
 cd ..
 
 # Build our programs
-make all aqmt_docker
+make aqmt aqmt_docker
 
-# (Build your scheduler and load them too, see example repo)
+# Build and load the schedulers (or your own)
+make schedulers
 
 # Go in docker folder
 cd docker

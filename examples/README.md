@@ -1,21 +1,28 @@
-# Example usage of the AQM test framework
+# Examples
 
-This demonstrates the use of https://github.com/henrist/aqmt
+| Test | What it shows | Number of tests |
+| --- | --- | --- |
+| [`basic.py`](./basic.py) | CUBIC with and without ECN on PIE, FQ-CoDel and pfifo | 18 |
+| [`prague-vs-cubic.py`](./prague-vs-cubic.py) | TCP Prague and CUBIC sharing a link on DualPI2, PIE and FQ-CoDel | 18 |
+| [`overload-udp.py`](./overload-udp.py) | More UDP traffic than the link can carry | 96 |
+| [`overload-mixed.py`](./overload-mixed.py) | The same, together with TCP traffic | 564 |
+| [`threshold.py`](./threshold.py) | DCTCP with different marking thresholds in DualPI2 | 118 |
+
+Start with `basic.py`. Results from some of the others are found in
+[docs](../docs).
 
 ## Getting started using Docker
 
-Make sure you fulfill all the dependencies listed at the aqmt repository.
-The following description should normally be all you need.
-
-This should work on a clean Ubuntu 17.04 install:
+The schedulers need a matching kernel, currently Linux 7.4, and its headers.
+They replace the kernel's own, which must not be in use. Most distributions use
+`fq_codel` by default. The easiest way is to use the
+[virtual machine](../vm/README.md), where all of this is taken care of.
+Otherwise:
 
 Follow https://docs.docker.com/engine/installation/linux/ubuntu/
-to install Docker CE. On Ubuntu 17.04 you might need to change
-the target distribution from zesty to yakkety for Docker in
-`/etc/apt/sources.list`, because official zesty support will
-become stable in June 2017.
+to install Docker CE.
 
-Follow https://docs.docker.com/compose/install/ to install `docker-compose`.
+Follow https://docs.docker.com/compose/install/ to install Docker Compose v2.
 
 Follow https://docs.docker.com/engine/installation/linux/linux-postinstall/
 to be able to use Docker without sudo. (Note that this is similar to having
@@ -25,18 +32,17 @@ full sudo access all time for that user.)
 sudo apt install \
   g++ \
   libpcap-dev \
-  make
-
-git clone https://github.com/henrist/aqmt-example.git
-cd aqmt-example
+  make \
+  patch
 ```
 
-### Cloning dependency repos and building dependencies
+### Building
 
-The `Makefile` will clone the required repositories, build and load
-the schedulers, and build other dependencies inside the aqmt project.
+Build the programs used by the framework, and build and load the schedulers:
 
 ```bash
+git clone https://github.com/henrist/aqmt.git
+cd aqmt
 make
 ```
 
@@ -66,13 +72,11 @@ SSH into the AQM container:
 make ssh_aqm
 ```
 
-You are now inside the Docker container! The `aqmt-example` repository you
-have cloned, is now available in `/opt/testbed`, and you should be at that
-directory. Note that files you add outside of these directories will not
-be visible to you outside Docker!
-
-The `aqmt` repository is available in `/opt/aqmt`, and you should have access
-to all the programs and variables we are using.
+You are now inside the Docker container! This folder with examples is available
+in `/opt/testbed`, and you should be at that directory. The whole repository is
+available in `/opt/aqmt`, and you should have access to all the programs and
+variables we are using. Note that files you add outside of these directories
+will not be visible to you outside Docker!
 
 You can try this by:
 
@@ -94,16 +98,28 @@ You can now run the example test. For fun, we run it interactivly so we
 can look what is going on. This is why we need tmux.
 
 ```bash
-TEST_INTERACTIVE=1 ./example.py
+TEST_INTERACTIVE=1 ./basic.py
 ```
 
 Accept to start the test.
 
-When the test is finished, you can have a look inside `results/example`
+When the test is finished, you can have a look inside `results/basic`
 directory which will contain all the test data, as well as plottings
 from the test!
 
-Now feel free to edit the example and design your own tests.
+Starting a test again after an interruption skips the parts already done. Press
+Ctrl+C twice to stop, as pressing it once stores the test you interrupted.
+
+### Your own tests
+
+Feel free to edit the example and design your own tests. They don't have to be
+in this repository:
+
+```bash
+make start_docker TEST_PATH=/path/to/your/tests
+```
+
+### The results
 
 Here is an image showing you a test in progress:
 
