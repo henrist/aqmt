@@ -253,3 +253,13 @@ aqmt-add-arp-entries
 ```
 
 See the script for details.
+
+## License
+
+[MIT](./LICENSE), except for these, which are GPL version 2
+([full text](./schedulers/COPYING)):
+
+- [`schedulers`](./schedulers): files from Linux and our changes to them. Each
+  `sch_*.c` file states its exact license.
+- [`pfifo-aqmt.patch`](./docker/container/iproute2-patches/pfifo-aqmt.patch):
+  based on iproute2.
