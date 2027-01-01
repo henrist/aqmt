@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 #
-# This is an example of how to use the AQM test framework.
+# A basic example of how to use the AQM test framework.
 #
 # Usage:
-# ./example.py
+# ./basic.py
 #
 
 import sys
@@ -71,7 +71,7 @@ def test(result_folder):
     )
 
 if __name__ == '__main__':
-    result_folder = 'results/example'
+    result_folder = 'results/basic'
     if len(sys.argv) >= 2:
         result_folder = sys.argv[1]
 
