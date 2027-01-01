@@ -1,0 +1,64 @@
+--- a/sch_pie.c
++++ b/sch_pie.c
+@@ -20,6 +20,7 @@
+ #include <net/pkt_sched.h>
+ #include <net/inet_ecn.h>
+ #include <net/pie.h>
++#include "testbed.h" /* see README for where this is located */
+ 
+ /* private data for the Qdisc */
+ struct pie_sched_data {
+@@ -28,6 +29,9 @@
+ 	struct pie_stats stats;
+ 	struct timer_list adapt_timer;
+ 	struct Qdisc *sch;
++#ifdef IS_TESTBED
++	struct testbed_metrics testbed;
++#endif
+ };
+ 
+ bool pie_drop_early(struct Qdisc *sch, struct pie_params *params,
+@@ -110,6 +114,13 @@
+ 
+ 	/* we can enqueue the packet */
+ 	if (enqueue) {
++#ifdef IS_TESTBED
++		/* Timestamp the packet so we can calculate the queue length
++		 * when we collect metrics in the dequeue process.
++		 */
++		__net_timestamp(skb);
++#endif
++
+ 		/* Set enqueue time only when dq_rate_estimator is disabled. */
+ 		if (!q->params.dq_rate_estimator)
+ 			pie_set_enqueue_time(skb);
+@@ -124,6 +135,9 @@
+ out:
+ 	WRITE_ONCE(q->stats.dropped, q->stats.dropped + 1);
+ 	q->vars.accu_prob = 0;
++#ifdef IS_TESTBED
++	testbed_inc_drop_count(skb, &q->testbed);
++#endif
+ 	return qdisc_drop_reason(skb, sch, to_free, reason);
+ }
+ 
+@@ -448,6 +462,9 @@
+ 	pie_params_init(&q->params);
+ 	pie_vars_init(&q->vars);
+ 	sch->limit = q->params.limit;
++#ifdef IS_TESTBED
++	testbed_metrics_init(&q->testbed);
++#endif
+ 
+ 	q->sch = sch;
+ 	timer_setup(&q->adapt_timer, pie_timer, 0);
+@@ -529,6 +546,9 @@
+ 		return NULL;
+ 
+ 	pie_process_dequeue(skb, &q->params, &q->vars, sch->qstats.backlog);
++#ifdef IS_TESTBED
++	testbed_add_metrics(skb, &((struct pie_sched_data *) qdisc_priv(sch))->testbed);
++#endif
+ 	return skb;
+ }
+ 

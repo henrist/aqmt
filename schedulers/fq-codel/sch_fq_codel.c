@@ -22,7 +22,6 @@
 #include <net/codel.h>
 #include <net/codel_impl.h>
 #include <net/codel_qdisc.h>
-#include "testbed.h" /* see README for where this is located */
 
 /*	Fair Queue CoDel.
  *
@@ -66,9 +65,6 @@ struct fq_codel_sched_data {
 
 	struct list_head new_flows;	/* list of new flows */
 	struct list_head old_flows;	/* list of old flows */
-#ifdef IS_TESTBED
-	struct testbed_metrics testbed;
-#endif
 };
 
 static unsigned int fq_codel_hash(const struct fq_codel_sched_data *q,
@@ -172,9 +168,6 @@ static unsigned int fq_codel_drop(struct Qdisc *sch, unsigned int max_packets,
 		skb = dequeue_head(flow);
 		len += qdisc_pkt_len(skb);
 		mem += get_codel_cb(skb)->mem_usage;
-#ifdef IS_TESTBED
-		testbed_inc_drop_count(skb, &q->testbed);
-#endif
 		tcf_set_qdisc_drop_reason(skb, QDISC_DROP_OVERLIMIT);
 		__qdisc_drop(skb, to_free);
 	} while (++i < max_packets && len < threshold);
@@ -203,20 +196,11 @@ static int fq_codel_enqueue(struct sk_buff *skb, struct Qdisc *sch,
 	if (idx == 0) {
 		if (ret & __NET_XMIT_BYPASS)
 			qdisc_qstats_drop(sch);
-#ifdef IS_TESTBED
-		testbed_inc_drop_count(skb, &q->testbed);
-#endif
 		__qdisc_drop(skb, to_free);
 		return ret;
 	}
 	idx--;
 
-#ifdef IS_TESTBED
-	/* Timestamp the packet so we can calculate the queue length
-	 * when we collect metrics in the dequeue process.
-	 */
-	__net_timestamp(skb);
-#endif
 	codel_set_enqueue_time(skb);
 	flow = &q->flows[idx];
 	flow_queue_add(flow, skb);
@@ -303,7 +287,6 @@ static struct sk_buff *__fq_codel_dequeue(struct Qdisc *sch)
 	struct sk_buff *skb;
 	struct fq_codel_flow *flow;
 	struct list_head *head;
-	u32 prev_drop_count;
 
 begin:
 	head = &q->new_flows;
@@ -320,19 +303,9 @@ begin:
 		goto begin;
 	}
 
-	prev_drop_count = q->cstats.drop_count;
-
 	skb = codel_dequeue(sch, &sch->qstats.backlog, &q->cparams,
 			    &flow->cvars, &q->cstats, qdisc_pkt_len,
 			    codel_get_enqueue_time, drop_func, dequeue_func);
-
-#ifdef IS_TESTBED
-	/* Marked packages are detected by traffic analyzer, no need
-	 * to care about them. No ECN packets gets dropped by codel_dequeue,
-	 * so we can assume all drops are non-ecn
-	 */
-	q->testbed.drops_nonecn += q->cstats.drop_count - prev_drop_count;
-#endif
 
 	if (!skb) {
 		/* force a pass through old_flows to prevent starvation */
@@ -344,10 +317,6 @@ begin:
 	}
 	qdisc_bstats_update(sch, skb);
 	WRITE_ONCE(flow->deficit, flow->deficit - qdisc_pkt_len(skb));
-
-#ifdef IS_TESTBED
-	testbed_add_metrics(skb, &q->testbed);
-#endif
 
 	return skb;
 }
@@ -556,9 +525,6 @@ static int fq_codel_init(struct Qdisc *sch, struct nlattr *opt,
 	codel_stats_init(&q->cstats);
 	q->cparams.ecn = true;
 	q->cparams.mtu = mtu;
-#ifdef IS_TESTBED
-	testbed_metrics_init(&q->testbed);
-#endif
 
 	if (opt) {
 		err = fq_codel_change(sch, opt, extack);

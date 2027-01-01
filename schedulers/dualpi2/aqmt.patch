@@ -1,0 +1,79 @@
+--- a/sch_dualpi2.c
++++ b/sch_dualpi2.c
+@@ -37,6 +37,7 @@
+ #include <net/inet_ecn.h>
+ #include <net/pkt_cls.h>
+ #include <net/pkt_sched.h>
++#include "testbed.h" /* see README for where this is located */
+ 
+ /* 32b enable to support flows with windows up to ~8.6 * 1e9 packets
+  * i.e., twice the maximal snd_cwnd.
+@@ -117,6 +118,9 @@
+ 	/* Deferred drop statistics */
+ 	u32	deferred_drops_cnt;	/* Packets dropped */
+ 	u32	deferred_drops_len;	/* Bytes dropped */
++#ifdef IS_TESTBED
++	struct testbed_metrics testbed;
++#endif
+ };
+ 
+ struct dualpi2_skb_cb {
+@@ -396,16 +400,28 @@
+ 		qdisc_qstats_overlimit(sch);
+ 		if (skb_in_l_queue(skb))
+ 			qdisc_qstats_overlimit(q->l_queue);
++#ifdef IS_TESTBED
++		testbed_inc_drop_count(skb, &q->testbed);
++#endif
+ 		return qdisc_drop_reason(skb, sch, to_free, QDISC_DROP_OVERLIMIT);
+ 	}
+ 
+ 	if (q->drop_early && must_drop(sch, q, skb)) {
++#ifdef IS_TESTBED
++		testbed_inc_drop_count(skb, &q->testbed);
++#endif
+ 		qdisc_drop_reason(skb, sch, to_free, QDISC_DROP_CONGESTED);
+ 		return NET_XMIT_SUCCESS | __NET_XMIT_BYPASS;
+ 	}
+ 
+ 	cb = dualpi2_skb_cb(skb);
+ 	cb->ts = ktime_get_ns();
++#ifdef IS_TESTBED
++	/* Timestamp the packet so we can calculate the queue length
++	 * when we collect metrics in the dequeue process.
++	 */
++	__net_timestamp(skb);
++#endif
+ 	WRITE_ONCE(q->memory_used, q->memory_used + skb->truesize);
+ 	if (q->memory_used > q->max_memory_used)
+ 		WRITE_ONCE(q->max_memory_used, q->memory_used);
+@@ -574,6 +590,9 @@
+ static void drop_and_retry(struct dualpi2_sched_data *q, struct sk_buff *skb,
+ 			   struct Qdisc *sch, enum qdisc_drop_reason reason)
+ {
++#ifdef IS_TESTBED
++	testbed_inc_drop_count(skb, &q->testbed);
++#endif
+ 	++q->deferred_drops_cnt;
+ 	q->deferred_drops_len += qdisc_pkt_len(skb);
+ 	qdisc_dequeue_drop(sch, skb, reason);
+@@ -604,6 +623,9 @@
+ 		WRITE_ONCE(q->c_protection_credit,
+ 			   q->c_protection_credit + credit_change);
+ 		qdisc_bstats_update(sch, skb);
++#ifdef IS_TESTBED
++		testbed_add_metrics(skb, &q->testbed);
++#endif
+ 		break;
+ 	}
+ 
+@@ -992,6 +1014,9 @@
+ 
+ 	q->sch = sch;
+ 	dualpi2_reset_default(sch);
++#ifdef IS_TESTBED
++	testbed_metrics_init(&q->testbed);
++#endif
+ 
+ 	if (opt && nla_len(opt)) {
+ 		err = dualpi2_change(sch, opt, extack);

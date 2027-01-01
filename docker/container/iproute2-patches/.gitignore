@@ -1,2 +1,4 @@
-# the files you drop here shouldn't be added to Git
+# other files you drop here shouldn't be added to Git
 *
+!.gitignore
+!pfifo-aqmt.patch
