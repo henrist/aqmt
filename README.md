@@ -29,11 +29,13 @@ results within 10 minutes if you already have Docker and a matching kernel.
 | [`docker`](./docker/README.md) | The testbed as containers |
 | [`vm`](./vm/README.md) | Virtual machine with a matching kernel |
 | [`schedulers`](./schedulers/README.md) | Linux schedulers changed to report queue delay and drops |
-| [`examples`](./examples/README.md) | Example tests |
-| [`docs`](./docs) | Results |
+| [`examples`](./examples/README.md) | Example test |
 
 The framework doesn't depend on `schedulers` and `examples`. Your own tests and
 schedulers can be kept outside this repository.
+
+Evaluations made with it are in
+[l4s-evaluation](https://github.com/henrist/l4s-evaluation).
 
 ## Testbed structure
 

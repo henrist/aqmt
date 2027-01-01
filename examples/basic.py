@@ -53,6 +53,7 @@ def test(result_folder):
             ]),
             steps.branch_sched([
                 # tag, title, name, params
+                ('dualpi2', 'DualPI2', 'dualpi2', ''),
                 ('pie', 'PIE', 'pie', 'ecn'),
                 ('fq_codel', 'fq\\\\_codel', 'fq_codel', ''),
                 ('pfifo', 'pfifo', 'pfifo', ''),

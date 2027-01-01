@@ -1,15 +1,10 @@
-# Examples
+# Example
 
-| Test | What it shows | Number of tests |
-| --- | --- | --- |
-| [`basic.py`](./basic.py) | CUBIC with and without ECN on PIE, FQ-CoDel and pfifo | 18 |
-| [`prague-vs-cubic.py`](./prague-vs-cubic.py) | TCP Prague and CUBIC sharing a link on DualPI2, PIE and FQ-CoDel | 18 |
-| [`overload-udp.py`](./overload-udp.py) | More UDP traffic than the link can carry | 96 |
-| [`overload-mixed.py`](./overload-mixed.py) | The same, together with TCP traffic | 564 |
-| [`threshold.py`](./threshold.py) | DCTCP with different marking thresholds in DualPI2 | 118 |
+[`basic.py`](./basic.py) compares CUBIC with and without ECN on DualPI2, PIE,
+FQ-CoDel and pfifo.
 
-Start with `basic.py`. Results from some of the others are found in
-[docs](../docs).
+See [l4s-evaluation](https://github.com/henrist/l4s-evaluation) for larger tests
+with results.
 
 ## Getting started using Docker
 
